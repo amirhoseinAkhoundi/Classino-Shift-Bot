@@ -1,79 +1,220 @@
-# ربات شیفت کلاسینو
+# 🎓 Classino Shift Bot
 
-## اجرای اول (ویندوز/لینوکس)
-    python -m venv venv
-    venv\Scripts\activate            # لینوکس: source venv/bin/activate
-    pip install -r requirements.txt
-    copy .env.example .env           # لینوکس: cp   ← BOT_TOKEN را در .env بنویس (بدون کوت)
-    # data\staff.csv را با ستون‌های name,phone,role,supervisor بساز و پرسنل واقعی را وارد کن
-    python -m pytest -q              # همه باید پاس شوند
-    python bot.py
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Telegram-Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram">
+  <img src="https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/License-Private-red?style=for-the-badge" alt="License">
+</p>
 
-بات هنگام هر اجرا خودش `data/staff.csv` را در دیتابیس ثبت می‌کند (لازم نیست دستور جدا بزنی).
-ستون‌ها: `name,phone,role,supervisor`
-- name = دقیقاً همان اسمی که در برنامه‌ی گروه نوشته می‌شود (مثلاً وحید)
-- role = `shift_manager` | `supervisor` | `admin` | `bot_manager` | `company_manager`
-- supervisor = نام سرپرستِ آن فرد (برای اعضای تیم؛ باید دقیقاً با name سرپرست یکی باشد)
+<p align="center">
+  <strong>Smart shift & schedule management bot for Classino</strong><br>
+  Automates daily operations, staff coordination, teacher notifications, and studio tracking — all inside Telegram.
+</p>
 
-## راه‌اندازی گروه
-1. در BotFather: `/setprivacy` ← Disable (یا بات را ادمین گروه کن).
-2. بات را به گروه برنامه اضافه کن، در گروه `/chatid` بزن، عدد را در `.env` جلوی `GROUP_CHAT_ID` بگذار، بات را ری‌استارت کن.
-3. فرستنده‌ی برنامه در پی‌وی بات `/myid` بزند و عددش را در `SCHEDULE_SENDER_IDS` بگذارد.
-4. هر نفر در پی‌وی بات `/start` ← «اشتراک شماره» ← «بله، خودمم».
-5. مدیر اصلی در پنل «مدیریت استادها» استاد را ثبت و سرپرست و شماره تماسش را تعیین کند.
-6. بات را به گروه همان استاد اضافه کن؛ فقط مدیر ربات یا سرپرستِ تخصیص‌یافته در گروه `/linkteacher نام استاد` بزند.
-7. برای منشن مستقیم استاد در یادآوری‌ها، سرپرست همان استاد یا مدیر ربات روی یکی از پیام‌های استاد در گروه ریپلای کند و `/registerteacher` بزند.
-8. (اختیاری) `OPS_GROUP_ID` برای گروه جداگانه‌ی پیام‌های «مشکل/کمک».
+---
 
-دستورهای گروه برای تنظیم در BotFather با `/setcommands`:
-```text
-chatid - نمایش شناسه‌ی گروه
-linkteacher - اتصال گروه به استاد
-registerteacher - ثبت شناسه‌ی تلگرامی استاد
+## ✨ Features
+
+| Category | Capabilities |
+|----------|-------------|
+| **Schedule Parsing** | Automatically detects and stores multi-day shift plans from Telegram messages |
+| **Role-Based Access** | Fine-grained permissions for Admins, Supervisors, Shift Managers, Bot Managers, Company Managers & Teachers |
+| **Daily Notifications** | Automatic schedule reminders at 04:00 Tehran time (toggleable per user) |
+| **Teacher Management** | Link teachers to groups, register Telegram IDs, assign supervisors, manage online status |
+| **Studio Tracking** | Usage reports by current week, current Persian month, or full period |
+| **Staff Panel** | Add / edit / delete personnel directly from the bot (synced with `staff.csv`) |
+| **Help & Support** | “I have a problem” and “Who can help?” flows with OPS group integration |
+| **Smart Date Handling** | Maps weekdays to nearest future dates in Tehran timezone with editable overrides |
+
+---
+
+## 🚀 Quick Start
+
+### 1. Clone & Setup
+
+```bash
+git clone https://github.com/amirhoseinAkhoundi/Classino-Shift-Bot.git
+cd Classino-Shift-Bot
+
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# Linux / macOS
+source venv/bin/activate
+
+pip install -r requirements.txt
 ```
 
-تست بدون گروه: فرستنده‌ی مجاز می‌تواند متن برنامه را در پی‌وی بات بفرستد (و ادیتش کند).
+### 2. Configure Environment
 
-## دسترسی‌ها
-- استادِ ثبت‌شده در پنل نقش مستقل دارد؛ «📚 کلاس‌های من» همراه با نام ادمینِ برنامه و دکمه‌ی «👤 ادمین کیه؟» را می‌بیند. در این دکمه با انتخاب روز و کلاس، نام و شماره‌ی ادمین‌های همان کلاس نمایش داده می‌شود؛ اگر شماره‌ای ثبت نشده باشد، «شماره موجود نیست» نشان داده می‌شود. این گزینه فعلاً فقط اطلاعات تماس را نمایش می‌دهد و پیام داخل بات ارسال نمی‌کند. دکمه‌ی اطلاع‌رسانی روزانه هم برای استاد در دسترس است؛ متن خطاب به استاد محترمانه است. استاد به مشکل/کمکی یا فرمان‌های روزانه دسترسی ندارد.
-- اطلاع‌رسانی روزانه‌ی برنامه‌ی همان روز، هر روز ساعت ۴:۰۰ بامداد به وقت تهران، به همه‌ی نقش‌های واردشده در بات ارسال می‌شود. این گزینه برای همه به‌صورت پیش‌فرض روشن است و از دکمه‌ی مستقیم «🔔 اطلاع‌رسانی روزانه: روشن/خاموش» در منوی بات قابل تغییر است.
-- ادمین: `/my /today /tomorrow`، دکمه‌های 🆘 مشکل دارم و 🙋 کمکی کیه؟
-- سرپرست: همه‌ی بالا + `/team /person /class /day /free /staff /notify_teachers /linkteacher /groups`
-  (/team و /person فقط تیم خودش؛ /class و /day همه).
-- مسئول شیفت: همه چیز + دکمه‌ی «🧑‍💼 مدیریت پرسنل».
-- مدیر ربات: ترکیب همه‌ی دسترسی‌های ادمین و مسئول شیفت + دکمه‌ی «🧑‍💼 مدیریت پرسنل»؛ گزارش کل‌دوره‌ی استفاده‌ی استودیوها نیز در دسترس است.
-- مدیر مجموعه (`company_manager`): در برنامه‌ریزی شیفت وارد نمی‌شود؛ دکمه‌های برنامه‌ی کامل امروز، جستجوی برنامه/موقعیت استاد و فهرست یا جستجوی شماره‌ی استادان را دارد.
-- اگر مدیر ربات هم در شرکت ادمین و عضو تیم یک سرپرست است، نام سرپرست را در ستون `supervisor` فایل `staff.csv` ثبت کن؛ در فهرست‌ها و گزارش‌های ادمین به‌عنوان ادمین دیده می‌شود و دسترسی مدیر رباتش حفظ می‌شود.
-- مدیر اصلی در پنل «مدیریت استادها» مالکیت استاد را به سرپرست تخصیص می‌دهد؛ فقط همان سرپرست می‌تواند گروه استادش را وصل و برایش اطلاعیه بفرستد. مدیر ربات هم می‌تواند همه‌ی گروه‌ها را وصل یا اعلان‌ها را ارسال کند. در گروه استاد، با Reply به پیام استاد و دستور `/registerteacher` شناسه‌ی تلگرام او ذخیره می‌شود تا یادآوری‌ها او را مستقیم منشن کنند؛ فقط سرپرست همان استاد یا مدیر ربات مجاز است.
-- فقط حساب مالک با شناسه‌ی تلگرام `********` دکمه‌های «📅 اصلاح تاریخ شیفت»، «👩‍🏫 مدیریت استادها» و «🏢 مدیریت استودیوها» را می‌بیند. فهرست «مدیریت استادها» نام‌های برنامه و تخصیص‌های استاد را یکجا و بدون تکرار نشان می‌دهد؛ نامی که هنوز تخصیص ندارد از همان فهرست به سرپرست و شماره تماس وصل می‌شود. پنل استادها تخصیص، حذف، ویرایش نام/سرپرست/شماره تماس، اتصال گروه و تغییر حالت آنلاین هر استاد را انجام می‌دهد؛ شماره تماس برای ورود استاد به بات است و نام کاربری جداگانه لازم نیست. تغییر حالت آنلاین پیش از تأیید، اثر آن بر استودیو و برنامه‌های بعدی را هشدار می‌دهد. پنل مستقل استودیوها افزودن، ویرایش نام خروجی، شکل‌های ورودی، نگاشت ساختمان و حذف استودیوها را انجام می‌دهد.
-- مدیر ربات با دکمه‌ی تغییر حالت می‌تواند به نمای ادمین برود؛ در این حالت فهرست‌ها و اعلان‌های استاد به محدوده‌ی سرپرستی ثبت‌شده‌ی خودش محدود می‌شود و مدیریت کلی پرسنل و ربات پنهان است.
-- برنامه پس از دریافت، بدون نیاز به تأیید مدیر ثبت و برای پرسنل درگیر ارسال می‌شود.
-- گزارش استودیوها برای مسئول شیفت و مدیر ربات در بازه‌ی هفته‌ی جاری، ماه جاری شمسی یا کل دوره در دسترس است.
+```bash
+cp .env.example .env
+```
 
-مسئول شیفت و مدیر ربات می‌توانند از دکمه‌ی «🧑‍💼 مدیریت پرسنل» پرسنل را بر اساس سمت مرور کنند،
-افزودن مرحله‌ای، ویرایش و حذف انجام دهند. هنگام افزودن ادمین، سرپرست از فهرست سرپرست‌های ثبت‌شده انتخاب می‌شود؛
-برای افزودن سرپرست، مسئول شیفت یا مدیر ربات نیازی به انتخاب سرپرست نیست.
-هر افزودن، ویرایش یا حذف از همین بخش هم‌زمان در دیتابیس و `data/staff.csv` ذخیره می‌شود.
-برای بارگذاری اولیه یا ویرایش مستقیم CSV، نام سرپرست عضو تیم را در ستون `supervisor` بنویس
-(مثلاً `وحید,09120000003,admin,سهیل`)؛ نام باید دقیقاً با نام یک پرسنل با نقش `supervisor` یکی باشد.
-نقش قدیمی `observer` هنگام بارگذاری یا مهاجرت دیتابیس به `supervisor` تبدیل می‌شود.
-نقش قدیمی `database_admin` نیز هنگام بارگذاری یا مهاجرت دیتابیس به `bot_manager` تبدیل می‌شود.
+Edit `.env` and fill in the required values:
 
-## نکته‌ها
-- هر پیام برنامه = یک یا چند روز. اگر روز برنامه‌ی دیگری در اولین تاریخ خالی باشد، روز جدید برای همان روز هفته به تاریخ خالی بعدی منتقل می‌شود؛ ادیت پیام تاریخ ثبت‌شده‌ی همان پیام را نگه می‌دارد و فقط به افراد درگیر اطلاع می‌دهد.
-- تاریخ هر روز برنامه به نزدیک‌ترین وقوع همان روز از تاریخ ارسال پیام در منطقه‌ی زمانی تهران وصل می‌شود و به‌شکل «جمعه ۲۴ مهر» نمایش داده می‌شود؛ ویرایش پیام تاریخ ذخیره‌شده را تغییر نمی‌دهد. مالک می‌تواند تاریخ یک روز از شیفت را از پنل «اصلاح تاریخ شیفت» عوض کند.
-- نام استاد/استودیوی تازه در گزارش ثبت برنامه اعلام و خودکار ذخیره می‌شود؛ اگر نام چندبخشی اشتباه تشخیص داده شد، نام استاد را از «مدیریت استادها» و نام استودیو را از «مدیریت استودیوها» اصلاح و پیام برنامه را ویرایش کن.
-- حالت آنلاین استاد از جزئیات همان استاد در پنل روشن/خاموش می‌شود؛ استاد آنلاین استودیو ندارد. در کلاس‌هایی که چند ادمین دارند، نام‌ها را با «و» جدا کن؛ متن توضیحی پس از نام ادمین هم به شرح کلاس افزوده می‌شود.
-- کمکی‌ای که هم‌زمان کلاس دارد، از ۳۰ دقیقه پیش از کلاس تا ۳۰ دقیقه پس از آن به‌عنوان کمکی نمایش داده نمی‌شود؛ پیش و پس از این بازه تا پایان شیفت در دسترس است.
-- روزهای گذشته در گزارش‌ها با عنوان روز و تاریخ عادی نمایش داده می‌شوند و ردیف‌های شیفت خط می‌خورند.
-- نقشه‌ی استودیو←ساختمان (برای نمایش ناظر درست): `data/studio_buildings.txt`.
-- لاگ: `data/bot.log`.
+| Variable | Description |
+|----------|-------------|
+| `BOT_TOKEN` | Telegram bot token from [@BotFather](https://t.me/BotFather) |
+| `GROUP_CHAT_ID` | Main schedule group chat ID |
+| `OPS_GROUP_ID` | Optional separate group for problem/help messages |
+| `OWNER_TELEGRAM_ID` | Owner’s numeric Telegram ID (full admin panel access) |
+| `SCHEDULE_SENDER_IDS` | Comma-separated IDs allowed to post schedules (or leave empty) |
+| `SCHEDULE_ROLES` | Roles allowed to post schedules when `SCHEDULE_SENDER_IDS` is empty |
+| `MIN_PARSED_LINES` | Minimum valid lines for a message to be treated as a schedule |
+| `DB_PATH` | Path to SQLite database (default: `data/bot.db`) |
 
-## گیت
-    git add -A && git commit -m "..." && git tag vX.Y.Z
-فایل‌های `.env`، `data/staff.csv`، دیتابیس و بکاپ‌ها در `.gitignore` هستند.
+### 3. Prepare Staff Data
 
-## سرور (خارج از ایران)
-    sudo cp deploy/classino-bot.service /etc/systemd/system/
-    sudo systemctl enable --now classino-bot
-    # بکاپ: کران روزانه scripts/backup.sh     آپدیت: git pull && sudo systemctl restart classino-bot
+Create `data/staff.csv` with the following columns:
+
+```csv
+name,phone,role,supervisor
+وحید,09120000001,shift_manager,
+سهیل,09120000002,supervisor,
+علی,09120000003,admin,سهیل
+```
+
+**Column rules:**
+- `name` — Must match the exact name used in schedule messages
+- `role` — One of: `shift_manager` · `supervisor` · `admin` · `bot_manager` · `company_manager`
+- `supervisor` — Exact name of the person’s supervisor (required for team members)
+
+> The bot automatically imports `staff.csv` into the database on every startup.
+
+### 4. Run Tests & Start
+
+```bash
+python -m pytest -q          # All tests should pass
+python bot.py
+```
+
+---
+
+## ⚙️ Group Setup Checklist
+
+1. In [@BotFather](https://t.me/BotFather): set `/setprivacy` → **Disable** (or make the bot a group admin).
+2. Add the bot to the schedule group → send `/chatid` → put the number in `GROUP_CHAT_ID` → restart the bot.
+3. The schedule sender must send `/myid` in private chat with the bot and add their ID to `SCHEDULE_SENDER_IDS`.
+4. Every staff member: `/start` → share phone number → confirm identity.
+5. Owner registers teachers in the **Teacher Management** panel and assigns supervisors + phone numbers.
+6. Add the bot to each teacher’s group → authorized supervisor or bot manager runs `/linkteacher <TeacherName>`.
+7. To enable direct teacher mentions: reply to a teacher’s message and run `/registerteacher`.
+8. (Optional) Set `OPS_GROUP_ID` for a dedicated problem/help channel.
+
+**Recommended BotFather group commands:**
+
+```text
+chatid - Show group chat ID
+linkteacher - Link group to a teacher
+registerteacher - Register teacher's Telegram ID
+```
+
+> You can also test schedule parsing by sending (and editing) schedule text directly in private chat with the bot.
+
+---
+
+## 👥 Roles & Permissions
+
+| Role | Key Capabilities |
+|------|------------------|
+| **Teacher** | View own classes, see assigned admins & contact info, toggle daily notifications |
+| **Admin** | `/my` `/today` `/tomorrow`, “I have a problem”, “Who can help?” |
+| **Supervisor** | Everything above + `/team` `/person` `/class` `/day` `/free` `/staff` `/notify_teachers` `/linkteacher` `/groups` |
+| **Shift Manager** | Full access + Staff Management panel |
+| **Bot Manager** | Combined admin + shift manager powers + full studio reports + mode switching |
+| **Company Manager** | Full today’s schedule, teacher search, teacher phone lookup (no shift planning) |
+| **Owner** | All panels including Shift Date Correction, Teacher Management, Studio Management |
+
+**Notes:**
+- Daily notifications are enabled by default and can be toggled via the 🔔 button.
+- Schedules are saved and distributed automatically upon receipt (no manual approval needed).
+- Bot Managers can switch to “Admin view” to see only their own supervised scope.
+- Legacy roles `observer` → `supervisor` and `database_admin` → `bot_manager` are migrated automatically.
+
+---
+
+## 🛠️ Project Structure
+
+```text
+Classino-Shift-Bot/
+├── bot.py                  # Entry point
+├── app.py                  # Application bootstrap
+├── config.py               # Configuration loader
+├── db.py                   # Database layer (SQLite)
+├── schedule_parser.py      # Schedule text parser
+├── analysis.py             # Reporting & analytics
+├── reports.py              # Studio & usage reports
+├── daily_notifications.py  # Scheduled morning alerts
+├── h_*.py                  # Feature handlers (admin, staff, teachers, etc.)
+├── data/                   # Runtime data (CSV, DB, logs)
+├── deploy/                 # Systemd service file
+├── scripts/                # Backup & utility scripts
+├── tests/                  # Pytest suite
+├── .env.example
+└── requirements.txt
+```
+
+---
+
+## 📦 Dependencies
+
+```text
+pyTelegramBotAPI >= 4.20
+requests[socks]
+python-dotenv >= 1.0
+openpyxl >= 3.1
+tzdata
+pytest >= 8.0
+```
+
+---
+
+## 🖥️ Production Deployment (Linux)
+
+```bash
+# Install service
+sudo cp deploy/classino-bot.service /etc/systemd/system/
+sudo systemctl enable --now classino-bot
+
+# Update
+git pull
+sudo systemctl restart classino-bot
+
+# Daily backup (recommended)
+# Add scripts/backup.sh to crontab
+```
+
+**Important files ignored by Git:**
+- `.env`
+- `data/staff.csv`
+- Database & backup files
+
+---
+
+## 💡 Tips & Behavior Notes
+
+- Each schedule message can cover one or more days. Empty days are shifted to the next matching weekday.
+- Editing a schedule message keeps the original stored dates and only notifies affected people.
+- Dates are resolved relative to the message send time in **Asia/Tehran** and displayed as e.g. “Friday 24 Mehr”.
+- New teacher/studio names are auto-detected and stored; correct multi-part names via the management panels if needed.
+- Online teachers have no assigned studio.
+- Helpers who already have a class are hidden as available helpers 30 minutes before until 30 minutes after that class.
+- Past days appear with strikethrough in reports.
+- Studio → Building mapping lives in `data/studio_buildings.txt`.
+- Logs are written to `data/bot.log`.
+
+---
+
+## 📄 License
+
+This project is private and intended for internal use at Classino.
+
+---
+
+<p align="center">
+  Made with ❤️ for Classino operations team
+</p>
