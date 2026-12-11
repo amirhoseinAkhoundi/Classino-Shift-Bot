@@ -45,7 +45,7 @@ BTN_COMPANY_TODAY = "📅 برنامه‌ی کامل امروز"
 BTN_COMPANY_TEACHER = "🔎 جستجوی استاد"
 BTN_COMPANY_PHONES = "📞 فهرست شماره اساتید"
 BTN_BROADCAST = "📨 پیام به کاربران"
-OWNER_TELEGRAM_ID = 309425613
+OWNER_TELEGRAM_ID = #must be filled before usage
 
 _log_dir = os.path.dirname(config.DB_PATH) or "."
 os.makedirs(_log_dir, exist_ok=True)
