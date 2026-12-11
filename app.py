@@ -39,13 +39,12 @@ BTN_TEACHER_MANAGEMENT = "👩‍🏫 مدیریت استادها"
 BTN_STUDIO_MANAGEMENT = "🏢 مدیریت استودیوها"
 BTN_MODE = "🔄 تغییر حالت: مدیر ربات"
 BTN_MODE_ADMIN = "🛡 تغییر حالت: ادمین"
-BTN_NOTIFY = "📣 اطلاع به اساتید"
 BTN_TEACHER_PHONES = "📞 شماره تماس اساتید"
 BTN_COMPANY_TODAY = "📅 برنامه‌ی کامل امروز"
 BTN_COMPANY_TEACHER = "🔎 جستجوی استاد"
 BTN_COMPANY_PHONES = "📞 فهرست شماره اساتید"
 BTN_BROADCAST = "📨 پیام به کاربران"
-OWNER_TELEGRAM_ID = #must be filled before usage
+OWNER_TELEGRAM_ID = config.OWNER_TELEGRAM_ID
 
 _log_dir = os.path.dirname(config.DB_PATH) or "."
 os.makedirs(_log_dir, exist_ok=True)
@@ -130,12 +129,6 @@ def can_post(user_id) -> bool:
         return user_id in config.SCHEDULE_SENDER_IDS
     s = db.get_staff_by_tid(user_id)
     return bool(s and s["role"] in config.SCHEDULE_ROLES)
-
-
-# ---------- ابزار ----------
-def normalize_phone(p: str) -> str:
-    return p
-
 
 def phone_display(s) -> str:
     return (s["phone"]) if s and s["phone"] else "—"
